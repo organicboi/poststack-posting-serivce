@@ -17,6 +17,7 @@ model Organization {
   description       String?
   apiKey            String?
   users             UserOrganization[]
+  workspaces        Workspace[]
   media             Media[]
   paymentId         String?
   createdAt         DateTime           @default(now())
@@ -50,12 +51,15 @@ model Tags {
   color        String
   orgId        String
   organization Organization @relation(fields: [orgId], references: [id])
+  workspaceId  String?
+  workspace    Workspace?   @relation(fields: [workspaceId], references: [id])
   posts        TagsPosts[]
   deletedAt    DateTime?
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
   @@index([orgId])
+  @@index([workspaceId])
   @@index([deletedAt])
 }
 
@@ -85,6 +89,7 @@ model User {
   picture               Media?              @relation(fields: [pictureId], references: [id])
   providerId            String?
   organizations         UserOrganization[]
+  workspaces            WorkspaceMember[]
   timezone              Int
   comments              Comments[]
   createdAt             DateTime            @default(now())
@@ -205,6 +210,8 @@ model Media {
   path               String
   organization       Organization        @relation(fields: [organizationId], references: [id])
   organizationId     String
+  workspaceId        String?
+  workspace          Workspace?          @relation(fields: [workspaceId], references: [id])
   thumbnail          String?
   thumbnailTimestamp Int?
   alt                String?
@@ -218,6 +225,7 @@ model Media {
 
   @@index([name])
   @@index([organizationId])
+  @@index([workspaceId])
   @@index([type])
 }
 
@@ -335,6 +343,7 @@ model Integration {
   rootInternalId        String?
   additionalSettings    String?                @default("[]")
   webhooks              IntegrationsWebhooks[]
+  workspaces            WorkspaceIntegration[]
 
   @@unique([organizationId, internalId])
   @@index([rootInternalId])
@@ -353,6 +362,8 @@ model Signatures {
   id             String       @id @default(uuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id])
+  workspaceId    String?
+  workspace      Workspace?   @relation(fields: [workspaceId], references: [id])
   content        String
   autoAdd        Boolean
   createdAt      DateTime     @default(now())
@@ -361,6 +372,7 @@ model Signatures {
 
   @@index([createdAt])
   @@index([organizationId])
+  @@index([workspaceId])
   @@index([deletedAt])
 }
 
@@ -369,6 +381,8 @@ model Comments {
   content        String
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id])
+  workspaceId    String?
+  workspace      Workspace?   @relation(fields: [workspaceId], references: [id])
   postId         String
   post           Post         @relation(fields: [postId], references: [id])
   userId         String
@@ -379,6 +393,7 @@ model Comments {
 
   @@index([createdAt])
   @@index([organizationId])
+  @@index([workspaceId])
   @@index([userId])
   @@index([postId])
   @@index([deletedAt])
@@ -390,6 +405,8 @@ model Post {
   publishDate                DateTime
   organizationId             String
   integrationId              String
+  workspaceId                String?
+  workspace                  Workspace?                @relation(fields: [workspaceId], references: [id])
   content                    String
   group                      String
   organization               Organization              @relation("organization", fields: [organizationId], references: [id])
@@ -425,6 +442,7 @@ model Post {
   @@index([publishDate])
   @@index([state])
   @@index([organizationId])
+  @@index([workspaceId])
   @@index([parentPostId])
   @@index([submittedForOrderId])
   @@index([intervalInDays])
@@ -440,6 +458,8 @@ model Notifications {
   id             String       @id @default(uuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id])
+  workspaceId    String?
+  workspace      Workspace?   @relation(fields: [workspaceId], references: [id])
   content        String
   link           String?
   createdAt      DateTime     @default(now())
@@ -448,6 +468,7 @@ model Notifications {
 
   @@index([createdAt])
   @@index([organizationId])
+  @@index([workspaceId])
   @@index([deletedAt])
 }
 
@@ -588,6 +609,8 @@ model Webhooks {
   name           String
   organizationId String
   organization   Organization           @relation(fields: [organizationId], references: [id])
+  workspaceId    String?
+  workspace      Workspace?             @relation(fields: [workspaceId], references: [id])
   integrations   IntegrationsWebhooks[]
   url            String
   deletedAt      DateTime?
@@ -595,6 +618,7 @@ model Webhooks {
   updatedAt      DateTime               @updatedAt
 
   @@index([organizationId])
+  @@index([workspaceId])
   @@index([deletedAt])
 }
 
@@ -602,6 +626,8 @@ model AutoPost {
   id              String       @id @default(uuid())
   organizationId  String
   organization    Organization @relation(fields: [organizationId], references: [id])
+  workspaceId     String?
+  workspace       Workspace?   @relation(fields: [workspaceId], references: [id])
   title           String
   content         String?
   onSlot          Boolean
@@ -617,18 +643,22 @@ model AutoPost {
   updatedAt       DateTime     @updatedAt
 
   @@index([deletedAt])
+  @@index([workspaceId])
 }
 
 model Sets {
   id             String       @id @default(uuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id])
+  workspaceId    String?
+  workspace      Workspace?   @relation(fields: [workspaceId], references: [id])
   name           String
   content        String
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
   @@index([organizationId])
+  @@index([workspaceId])
 }
 
 model ThirdParty {
@@ -655,12 +685,15 @@ model Errors {
   platform       String
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id])
+  workspaceId    String?
+  workspace      Workspace?   @relation(fields: [workspaceId], references: [id])
   postId         String
   post           Post         @relation(fields: [postId], references: [id])
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
   @@index([organizationId])
+  @@index([workspaceId])
   @@index([createdAt])
 }
 
@@ -674,6 +707,69 @@ model Mentions {
 
   @@id([name, username, platform, image])
   @@index([createdAt])
+}
+
+model Workspace {
+  id             String             @id @default(uuid())
+  name           String
+  description    String?
+  isDefault      Boolean            @default(false)
+  organizationId String
+  organization   Organization       @relation(fields: [organizationId], references: [id])
+  members        WorkspaceMember[]
+  integrations   WorkspaceIntegration[]
+  posts          Post[]
+  comments       Comments[]
+  media          Media[]
+  autoPost       AutoPost[]
+  sets           Sets[]
+  tags           Tags[]
+  signatures     Signatures[]
+  webhooks       Webhooks[]
+  notifications  Notifications[]
+  errors         Errors[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  deletedAt      DateTime?
+
+  @@index([organizationId])
+  @@index([isDefault])
+  @@index([deletedAt])
+}
+
+model WorkspaceMember {
+  id          String        @id @default(uuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id])
+  workspaceId String
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id])
+  role        WorkspaceRole @default(VIEWER)
+  permissions String        @default("[]") // JSON array of WorkspacePermission
+  invitedBy   String?
+  invitedAt   DateTime?
+  joinedAt    DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  deletedAt   DateTime?
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+  @@index([userId])
+  @@index([deletedAt])
+}
+
+model WorkspaceIntegration {
+  id            String      @id @default(uuid())
+  workspaceId   String
+  workspace     Workspace   @relation(fields: [workspaceId], references: [id])
+  integrationId String
+  integration   Integration @relation(fields: [integrationId], references: [id])
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([workspaceId, integrationId])
+  @@index([workspaceId])
+  @@index([integrationId])
 }
 
 enum OrderStatus {
@@ -726,4 +822,23 @@ enum APPROVED_SUBMIT_FOR_ORDER {
   NO
   WAITING_CONFIRMATION
   YES
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+enum WorkspacePermission {
+  POST_CREATE
+  POST_EDIT
+  POST_DELETE
+  POST_SCHEDULE
+  ANALYTICS_VIEW
+  INTEGRATION_MANAGE
+  MEMBER_INVITE
+  MEMBER_MANAGE
+  WORKSPACE_SETTINGS
 }

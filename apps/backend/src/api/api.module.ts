@@ -36,6 +36,16 @@ import { McpController } from '@gitroom/backend/api/routes/mcp.controller';
 import { SetsController } from '@gitroom/backend/api/routes/sets.controller';
 import { ThirdPartyController } from '@gitroom/backend/api/routes/third-party.controller';
 import { MonitorController } from '@gitroom/backend/api/routes/monitor.controller';
+import {
+  WorkspacesController,
+  UserWorkspaceInvitationsController,
+} from '@gitroom/backend/api/routes/workspaces.controller';
+import {
+  WorkspaceService,
+  WorkspaceMemberService,
+  WorkspaceIntegrationService,
+  WorkspacePermissionService,
+} from '@gitroom/nestjs-libraries/services/workspace';
 
 const authenticatedController = [
   UsersController,
@@ -55,6 +65,8 @@ const authenticatedController = [
   AutopostController,
   SetsController,
   ThirdPartyController,
+  WorkspacesController,
+  UserWorkspaceInvitationsController,
 ];
 @Module({
   imports: [UploadModule],
@@ -81,6 +93,10 @@ const authenticatedController = [
     ShortLinkService,
     Nowpayments,
     McpService,
+    WorkspaceService,
+    WorkspaceMemberService,
+    WorkspaceIntegrationService,
+    WorkspacePermissionService,
   ],
   get exports() {
     return [...this.imports, ...this.providers];
